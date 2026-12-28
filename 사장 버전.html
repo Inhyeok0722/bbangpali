@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>빵팔이 타이쿤</title>
+<meta name="description" content="빵집을 운영하는 한국어 타이쿤 게임입니다. 오븐에 빵을 굽고, 타기 전에 꺼내 진열하고, 줄 선 손님에게 팔아 번 돈으로 새 빵과 설비, 직원을 늘립니다. 노란 바탕에 하늘색 타일 가게가 그려진 밝은 그림체의 경영 시뮬레이션, bakery tycoon game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffd04f;--ink:#3a2118;--soft:#7a5a4a;--red:#d92f45;--card:#fff;--line:#f0dfc4;--blue:#1f7f95}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Jua,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:12px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 24px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+h1{font-size:28px;line-height:1.05;margin:0;font-weight:400}
+h2{font-size:19px;font-weight:400;margin:0}
+.stat{font-size:20px;white-space:nowrap}.stat small{font-size:14px;color:#6b4513;margin-right:5px}
+#money{font-size:26px}
+.tools{margin-left:auto;display:flex;gap:6px}.tools button{background:#fff;padding:0 14px}
+.play{display:grid;gap:12px}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#8fd0dc}
+#cv{display:block;width:100%;height:clamp(270px,38vw,430px);cursor:pointer}
+#clock{position:absolute;left:0;right:0;top:0;height:8px;background:#0003}
+#clock i{display:block;height:100%;background:var(--red);transform-origin:left}
+#toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:7px 16px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92%;text-align:center}
+#toast.on{opacity:1}
+#goal{background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;display:flex;gap:12px;justify-content:space-between;align-items:center}
+#goal b{font-weight:400;color:var(--bg);white-space:nowrap}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.box{background:var(--card);border-radius:18px;padding:14px}
+#tray{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+#tray button{background:#fff5dc;padding:6px 2px;line-height:1.2;font-size:14px;border:3px solid transparent}
+#tray button[aria-pressed=true]{border-color:var(--red);background:#ffe3df}
+#tray img{display:block;margin:auto;width:46px;height:46px}
+#tray span{display:block;font-size:13px;color:var(--soft)}
+#sell{background:var(--red);color:#fff;padding:0 18px}
+#ovens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.oven{background:#47525c;color:#fff;border-radius:16px;padding:10px;display:grid;gap:7px;box-shadow:inset 0 -7px #333c44;font-size:15px;text-align:center;padding-bottom:15px}
+.oven .win{display:grid;place-items:center;height:78px;border-radius:10px;background:#232a30;overflow:hidden}
+.oven img{width:62px;height:62px}
+.oven .bar{height:8px;border-radius:9px;background:#232a30;overflow:hidden}
+.oven .bar i{display:block;height:100%;background:var(--bg);transform-origin:left;transform:scaleX(0)}
+.oven.baking .win{background:#c6501f}
+.oven.ready{background:#1f7f95;box-shadow:inset 0 -7px #155f70}.oven.ready .win{background:#ffe69a}
+.oven.ready .bar i{background:#ff6a5c}
+.oven.burnt .win{background:#17120f}.oven.burnt img{filter:brightness(.2)}
+.oven:disabled{background:#e9b83a;color:#5c3d10;box-shadow:inset 0 -7px #d3a22b;cursor:default}.oven.locked .win,.oven.locked .bar{background:#d3a22b}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+nav button{background:#fff5dc}nav button[aria-selected=true]{background:var(--ink);color:#fff}
+.item{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:2px solid var(--line)}
+.item:first-child{border:0}
+.item img{width:48px;height:48px}
+.item .lv{width:48px;height:48px;border-radius:12px;background:#d8f0f4;color:#155f70;display:grid;place-items:center;font-size:17px}
+.item p{margin:0;font-size:14px;color:var(--soft);line-height:1.35}
+.item button{background:var(--red);color:#fff;padding:0 12px;font-size:15px;white-space:nowrap}
+.item button:disabled{background:#eadfce;color:#7a6a5c;cursor:default}
+.done{font-size:15px;color:#155f70}
+dialog{border:0;border-radius:22px;padding:24px;width:min(430px,calc(100vw - 32px));color:var(--ink);background:#fff}
+dialog::backdrop{background:#3a2118b0}
+dialog h2{font-size:32px;line-height:1.1;margin-bottom:10px}
+dialog dl{display:grid;grid-template-columns:1fr auto;gap:6px;margin:14px 0}dialog dd{margin:0;text-align:right}
+dialog .sum{font-size:22px;border-top:2px solid var(--line);padding-top:8px}
+dialog p{margin:8px 0}
+dialog .go{width:100%;background:var(--red);color:#fff;font-size:19px;min-height:52px;margin-top:8px}
+dialog .sub{width:100%;background:#fff5dc;margin-top:8px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.key{display:none}#tray{grid-template-columns:repeat(3,minmax(0,1fr))}#ovens{gap:6px}.oven{padding:6px 6px 13px;font-size:14px;line-height:1.2;border-radius:12px}.oven .win{height:58px}.oven img{width:48px;height:48px}.oven .lab{min-height:34px;display:grid;place-items:center}.tools{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>빵팔이 타이쿤</h1>
+  <span class="stat"><small>돈</small><span id="money"></span></span>
+  <span class="stat"><small>날짜</small><span id="day"></span></span>
+  <span class="stat"><small>평판</small><span id="rep"></span></span>
+  <span class="stat"><small>등급</small><span id="rank"></span></span>
+  <div class="tools"><button id="speed" type="button">1배속</button><button id="sound" type="button">소리 켬</button><button id="menu" type="button">쉬기</button></div>
+</header>
+<section class="play" aria-label="가게">
+  <div class="stage"><canvas id="cv" role="img" aria-label="빵집 내부. 손님을 누르면 빵을 팝니다."></canvas><div id="clock"><i></i></div><div id="toast" role="status"></div></div>
+  <div id="goal"><span id="goalText"></span><b id="goalPrize"></b></div>
+  <div id="ovens"></div>
+  <div class="box">
+    <div class="row"><h2>구울 빵 고르기</h2><button id="sell" type="button">손님께 팔기<span class="key"> (스페이스)</span></button></div>
+    <div id="tray"></div>
+  </div>
+</section>
+<aside class="box" aria-label="상점">
+  <nav role="tablist"><button type="button" role="tab" id="t-bread" data-tab="bread">새 빵</button><button type="button" role="tab" id="t-up" data-tab="up">설비</button><button type="button" role="tab" id="t-staff" data-tab="staff">직원</button></nav>
+  <div id="shop"></div>
+</aside>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=id=>document.getElementById(id), won=n=>Math.round(n).toLocaleString('ko-KR')+'원', R=Math.random, pick=a=>a[Math.floor(R()*a.length)], clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- 밸런스: 숫자는 여기서 조절 ---------- */
+const DAY=80, GOAL=5000000, BURN=9, KEY='bbangpali-v1';
+const BREADS=[
+ {id:'salt',   name:'소금빵',     cost:400, price:1500, time:5,  open:0},
+ {id:'bean',   name:'단팥빵',     cost:600, price:2300, time:7,  open:30000},
+ {id:'sausage',name:'소시지빵',   cost:900, price:3400, time:9,  open:90000},
+ {id:'crois',  name:'크루아상',   cost:1200,price:4800, time:11, open:170000},
+ {id:'melon',  name:'멜론빵',     cost:1600,price:6500, time:13, open:320000},
+ {id:'cake',   name:'딸기 케이크',cost:3200,price:12000,time:18, open:600000}];
+const B=Object.fromEntries(BREADS.map(b=>[b.id,b]));
+const UPS=[
+ {id:'oven', name:'오븐 추가',   costs:[20000,110000,400000], info:l=>`오븐 ${l+1}대로 굽는 중`},
+ {id:'heat', name:'강한 화력',   base:12000,k:1.9,max:7, info:l=>`굽는 시간 ${Math.round((1-.9**l)*100)}% 단축`},
+ {id:'dough',name:'큰 반죽기',   base:15000,k:2,  max:6, info:l=>`한 번에 ${4+l}개 굽기`},
+ {id:'shelf',name:'넓은 진열대', base:10000,k:1.9,max:6, info:l=>`빵마다 ${12+l*6}개까지 진열`},
+ {id:'cozy', name:'아늑한 가게', base:14000,k:2,  max:6, info:l=>`손님 인내심 ${l*15}% 증가`},
+ {id:'ad',   name:'동네 전단지', base:18000,k:1.9,max:8, info:l=>`손님 ${l*18}% 증가`}];
+const STAFF=[
+ {id:'baker', name:'제빵사',costs:[60000,240000,700000], wage:5000, info:l=>l?`${[0,3,1.8,.9][l]}초마다 알아서 굽고 꺼내기`:'부족한 빵을 알아서 굽고 꺼내기'},
+ {id:'clerk', name:'판매원',costs:[80000,280000,800000], wage:6000, info:l=>l?`${[0,3,1.8,.9][l]}초마다 한 명씩 응대`:'손님에게 알아서 팔기'}];
+const RANKS=[[0,'골목 빵집'],[100000,'동네 빵집'],[500000,'소문난 빵집'],[1500000,'지역 명물'],[GOAL,'빵의 전당']];
+const GOALS=[
+ ['빈 오븐을 눌러 소금빵을 구워 보세요',s=>s.t.bake>0,2000],
+ ['다 구워진 빵을 타기 전에 꺼내세요',s=>s.t.take>0,2000],
+ ['줄 선 손님을 눌러 빵을 파세요',s=>s.t.sold>0,3000],
+ ['빵 20개 팔기',s=>s.t.sold>=20,5000],
+ ['설비를 하나 강화하기',s=>Object.values(s.up).some(v=>v>0),5000],
+ ['새 빵 레시피 배우기',s=>s.open.length>1,10000],
+ ['오븐 2대 갖추기',s=>s.up.oven>0,10000],
+ ['누적 매출 200,000원',s=>s.t.rev>=200000,20000],
+ ['직원 고용하기',s=>s.staff.baker+s.staff.clerk>0,20000],
+ ['미식가 손님 5명 만족시키기',s=>s.t.vip>=5,40000],
+ ['빵 500개 팔기',s=>s.t.sold>=500,60000],
+ ['여섯 가지 빵 모두 배우기',s=>s.open.length===6,150000],
+ ['누적 매출 5,000,000원으로 빵의 전당 오르기',s=>s.t.rev>=GOAL,500000]];
+
+/* ---------- 상태 ---------- */
+const newLog=()=>({rev:0,mat:0,sold:0,miss:0,tip:0});
+const fresh=()=>({money:10000,day:1,left:DAY,rep:50,open:['salt'],stock:Object.fromEntries(BREADS.map(b=>[b.id,b.id==='salt'?4:0])),up:Object.fromEntries(UPS.map(u=>[u.id,0])),staff:{baker:0,clerk:0},ovens:[{st:'empty'},{st:'empty'},{st:'empty'},{st:'empty'}],sel:'salt',hot:'salt',goal:0,won:false,t:{bake:0,take:0,sold:0,rev:0,vip:0},log:newLog(),mute:false});
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.t&&d.ovens)S=Object.assign(fresh(),d)}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let guests=[],fx=[],spawn=1.5,tBake=0,tSell=0,paused=true,speed=1,tab='bread',hop=0,now=0,saveT=0;
+const cap=()=>12+S.up.shelf*6, batch=()=>4+S.up.dough, bakeTime=b=>b.time*.9**S.up.heat, nOvens=()=>1+S.up.oven;
+const rent=()=>Math.min(40000,2000+S.day*1300), wages=()=>STAFF.reduce((a,x)=>a+x.wage*S.staff[x.id],0);
+const priceOf=id=>B[id].price*(S.hot===id?1.3:1);
+const rankI=()=>RANKS.findLastIndex(r=>S.t.rev>=r[0]);
+const upCost=(u,l)=>u.costs?u.costs[l]:l<u.max?Math.round(u.base*u.k**l/1000)*1000:undefined;
+
+/* ---------- 소리 ---------- */
+let ac;
+function beep(...notes){
+  if(S.mute)return;
+  try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();
+  notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.08;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.17)})}catch{}
+}
+let toastT;
+function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),1900)}
+
+/* ---------- 행동 ---------- */
+function bake(i,id,auto){
+  const o=S.ovens[i],c=B[id].cost*batch();
+  if(S.money<c){if(!auto)toast('재료비가 모자라요');return false}
+  S.money-=c;S.log.mat+=c;S.t.bake++;
+  Object.assign(o,{st:'baking',id,n:batch(),t:0,dur:bakeTime(B[id])});if(!auto)beep(260,330);return true;
+}
+function take(i,auto){
+  const o=S.ovens[i],n=Math.min(o.n,cap()-S.stock[o.id]);
+  if(n<=0){if(!auto)toast('진열대가 가득 찼어요');return false}
+  S.stock[o.id]+=n;o.n-=n;S.t.take++;if(!o.n)o.st='empty';if(!auto)beep(520,660);return true;
+}
+function tapOven(i){
+  if(paused||i>=nOvens())return;const o=S.ovens[i];
+  if(o.st==='empty')bake(i,S.sel);else if(o.st==='ready')take(i);
+  else if(o.st==='burnt'){o.st='empty';toast('탄 빵을 치웠어요')}
+}
+const canServe=g=>g.st==='wait'&&S.stock[g.want]>=g.n;
+function serve(g,auto){
+  if(g.st!=='wait')return;
+  if(!canServe(g)){if(!auto)toast(`${B[g.want].name}이 모자라요`);return}
+  S.stock[g.want]-=g.n;
+  let pay=priceOf(g.want)*g.n*(g.vip?2:1),tip=g.pat/g.max>.55?Math.round(pay*.015)*10:0;
+  pay=Math.round(pay/10)*10;
+  S.money+=pay+tip;S.log.rev+=pay+tip;S.log.tip+=tip;S.log.sold+=g.n;S.t.rev+=pay+tip;S.t.sold+=g.n;if(g.vip)S.t.vip++;
+  S.rep=clamp(S.rep+(g.vip?3:.6),0,100);
+  g.st='out';g.happy=true;hop=.35;fx.push({x:g.x,y:235,t:0,s:'+'+won(pay+tip)});beep(660,880);
+}
+function serveNext(){if(paused)return;const g=guests.find(canServe);if(g)serve(g);else toast(guests.some(g=>g.st==='wait')?'손님이 찾는 빵이 없어요':'기다리는 손님이 없어요')}
+
+/* ---------- 진행 ---------- */
+const looks={skin:['#ffd9b8','#f3bd92','#c98a5e','#8d5a3b'],hair:['#3b2a2a','#6d3f22','#d98a2b','#4a4e69','#a33b4a'],top:['#f2f2f2','#e8596a','#5a62c4','#ffb52e','#3d9c7a','#8a5bb0']};
+const line=()=>guests.filter(g=>g.st!=='out');
+function addGuest(){
+  if(line().length>=5)return;
+  const vip=S.day>=2&&R()<.08,r=R(),want=R()<.25&&S.open.includes(S.hot)?S.hot:pick(S.open),max=(vip?15:20)*(1+S.up.cozy*.15);
+  guests.push({x:W+50,st:'in',want,n:r<.5?1:r<.85?2:3,vip,max,pat:max,skin:pick(looks.skin),hair:pick(looks.hair),top:pick(looks.top),style:Math.floor(R()*3),ph:R()*6});
+}
+function step(dt){
+  now+=dt;S.left-=dt;hop=Math.max(0,hop-dt);
+  if((spawn-=dt)<=0&&S.left>6){addGuest();spawn=(4+R()*2.4)/(1+S.up.ad*.18)/(.6+S.rep/125)}
+  for(let i=0;i<nOvens();i++){const o=S.ovens[i];
+    if(o.st==='baking'&&(o.t+=dt)>=o.dur){o.st='ready';o.t=0;beep(990)}
+    else if(o.st==='ready'&&(o.t+=dt)>BURN){o.st='burnt';toast('빵이 타 버렸어요');beep(180,140)}}
+  line().forEach((g,i)=>{const tx=slotX(i);
+    if(g.x>tx+1)g.x=Math.max(tx,g.x-230*dt);else g.st='wait';
+    if(g.st==='wait'&&(g.pat-=dt)<=0){g.st='out';g.happy=false;S.log.miss++;S.rep=clamp(S.rep-(g.vip?5:2),0,100);beep(220)}});
+  guests.forEach(g=>{if(g.st==='out')g.x+=260*dt});guests=guests.filter(g=>g.x<W+90);
+  const gap=[0,3,1.8,.9];
+  if(S.staff.baker&&(tBake+=dt)>=gap[S.staff.baker]){tBake=0;autoBake()}
+  if(S.staff.clerk&&(tSell+=dt)>=gap[S.staff.clerk]){const g=guests.find(canServe);if(g){tSell=0;serve(g,true)}}
+  fx.forEach(f=>f.t+=dt);fx=fx.filter(f=>f.t<1.1);
+  const g=GOALS[S.goal];if(g&&g[1](S)){S.money+=g[2];toast(`목표 달성! ${won(g[2])} 받았어요`);beep(520,660,780,1040);S.goal++;draw.panel=true}
+  if(!S.won&&S.t.rev>=GOAL){S.won=true;win();return}
+  if((saveT+=dt)>4){saveT=0;save()}
+  if(S.left<=0)endDay();
+}
+function autoBake(){
+  const n=nOvens();
+  for(let i=0;i<n;i++){const o=S.ovens[i];if(o.st==='burnt'){o.st='empty';return}if(o.st==='ready'&&take(i,true))return}
+  const i=S.ovens.findIndex((o,k)=>k<n&&o.st==='empty');if(i<0)return;
+  const due=id=>S.stock[id]+S.ovens.reduce((a,o)=>a+(o.id===id&&(o.st==='baking'||o.st==='ready')?o.n:0),0);
+  const ids=S.open.filter(id=>due(id)+batch()<=cap()&&S.money>=B[id].cost*batch()).sort((a,b)=>due(a)-due(b));
+  if(ids[0])bake(i,ids[0],true);
+}
+function endDay(){
+  const L=S.log,r=rent(),w=wages(),due=r+w,paid=Math.min(S.money,due);S.money-=paid;
+  if(paid<due)S.rep=clamp(S.rep-5,0,100);
+  let gift=0;for(const id in S.stock){const d=Math.floor(S.stock[id]/2);S.stock[id]-=d;gift+=d}
+  S.rep=clamp(S.rep+Math.min(3,gift*.1),0,100);
+  const help=S.money<2000&&!Object.values(S.stock).some(v=>v);if(help)S.money+=8000;
+  const day=S.day;S.day++;S.left=DAY;S.hot=pick(S.open);S.log=newLog();guests=[];fx=[];spawn=1.5;save();
+  show(`<h2>${day}일차 마감</h2><dl><dt>매출 (빵 ${L.sold}개)</dt><dd>${won(L.rev)}</dd><dt>그중 빠른 응대 팁</dt><dd>${won(L.tip)}</dd><dt>재료비</dt><dd>-${won(L.mat)}</dd><dt>월세</dt><dd>-${won(r)}</dd>${w?`<dt>직원 급여</dt><dd>-${won(w)}</dd>`:''}<dt class="sum">오늘 순이익</dt><dd class="sum">${won(L.rev-L.mat-due)}</dd></dl>
+  <p>${L.miss?`손님 ${L.miss}명이 기다리다 돌아갔어요.`:'한 명도 놓치지 않았어요!'}${gift?` 남은 빵 ${gift}개는 이웃에 나눠 평판이 올랐어요.`:''}</p>
+  ${paid<due?'<p>돈이 모자라 밀린 월세 때문에 평판이 떨어졌어요.</p>':''}${help?'<p>이웃들이 응원금 8,000원을 모아 줬어요.</p>':''}
+  <p>내일의 인기 빵은 <b>${B[S.hot].name}</b>, 30% 비싸게 팔려요.</p>`,`${S.day}일차 시작`);
+}
+function win(){save();show(`<h2>빵의 전당에 올랐어요</h2><p>${S.day}일 만에 누적 매출 ${won(S.t.rev)}, 빵 ${S.t.sold.toLocaleString()}개를 팔았습니다. 빵팔이는 이제 전설이에요.</p>`,'계속 운영하기')}
+function show(html,go,sub){
+  paused=true;const d=$('dlg');d.innerHTML=html+`<button class="go" id="go" type="button">${go}</button>`+(sub?`<button class="sub" id="reset" type="button">처음부터 다시 하기</button>`:'');
+  if(!d.open)d.showModal();draw.panel=true;
+  $('go').onclick=()=>d.close();
+  if(sub){let sure=false;$('reset').onclick=e=>{if(!sure){sure=true;e.target.textContent='한 번 더 누르면 기록이 지워져요';return}S=fresh();guests=[];fx=[];spawn=1.5;save();d.close()}}
+}
+$('dlg').addEventListener('close',()=>{paused=false;draw.panel=true;beep(440,550)});
+
+/* ---------- 빵 그림 (중심 0,0 / 폭 약 44) ---------- */
+function bread(c,id,x,y,s){
+  c.save();c.translate(x,y);c.scale(s,s);c.lineCap=c.lineJoin='round';
+  const el=(x,y,a,b,f,r=0)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,r,0,7);c.fill()},ln=(w,col,...p)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=4)c.quadraticCurveTo(p[i],p[i+1],p[i+2],p[i+3]);c.stroke()};
+  if(id==='salt'){el(0,2,21,12,'#b8661f');el(0,0,21,11.5,'#e9a240');el(-3,-4,13,5,'#f7c468');ln(2,'#b8661f',-10,-9,-5,0,-9,9);ln(2,'#b8661f',1,-11,6,0,2,11);ln(2,'#b8661f',12,-9,15,0,12,8);for(const[a,b]of[[-14,-3],[-4,-6],[-2,1],[8,-4],[6,3],[15,-1]]){c.fillStyle='#fff';c.fillRect(a,b,2.8,2.8)}}
+  if(id==='bean'){el(0,3,19,15,'#9c4d1c');el(0,0,19,15,'#d17a30');el(-5,-6,9,5,'#eda257',-.4);for(let i=0;i<9;i++)el(Math.cos(i*2.4)*i*.75,-3+Math.sin(i*2.4)*i*.55,1.5,1,'#2d1a14',i)}
+  if(id==='sausage'){el(0,3,22,12,'#b8661f');el(0,1,22,11,'#eeb055');el(0,-2,20,6,'#a8332b');el(-3,-4,14,2,'#d8604f');ln(2.6,'#ffd83d',-15,-1,-11,-7,-7,-2,-3,3,1,-3,5,-7,9,-2,12,1,15,-3)}
+  if(id==='crois'){for(const[a,b,w,h,r]of[[-18,7,6,5,-.9],[18,7,6,5,.9],[-12,1,8,9,-.6],[12,1,8,9,.6],[0,-3,9,12,0]]){el(a,b+2,w,h,'#a8571a',r);el(a,b,w,h,'#e59a38',r);el(a-1,b-3,w*.55,h*.45,'#f9cb74',r)}}
+  if(id==='melon'){el(0,3,19,15,'#b98a2e');el(0,0,19,15,'#e6d667');el(-5,-6,9,5,'#f5ec9e',-.4);for(const k of[-9,0,9]){ln(1.7,'#b3a03a',k,-13+Math.abs(k)*.3,k+3,0,k,13-Math.abs(k)*.3);ln(1.7,'#b3a03a',-16+Math.abs(k)*.3,k*.9,0,k*.9-3,16-Math.abs(k)*.3,k*.9)}}
+  if(id==='cake'){c.fillStyle='#f0bd62';c.fillRect(-18,-3,36,19);c.fillStyle='#fff';c.fillRect(-18,3,36,4);c.fillStyle='#e8596a';for(const k of[-13,-3,7])c.fillRect(k,4,5,2.5);c.fillStyle='#fff';c.beginPath();c.roundRect(-20,-8,40,8,4);c.fill();el(-12,1,3,4,'#fff');el(9,1,3,5,'#fff');c.fillStyle='#dc2f45';c.beginPath();c.moveTo(0,-5);c.quadraticCurveTo(-11,-14,-5,-18);c.lineTo(5,-18);c.quadraticCurveTo(11,-14,0,-5);c.fill();el(0,-18,6,2,'#3d9c4a')}
+  c.restore();
+}
+const ICON={};for(const b of BREADS){const k=document.createElement('canvas');k.width=k.height=128;bread(k.getContext('2d'),b.id,64,66,2.7);ICON[b.id]=k.toDataURL()}
+
+/* ---------- 가게 그림 ---------- */
+const cv=$('cv'),c=cv.getContext('2d');let W=840,scale=1,ready=false;const H=420;
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;cv.width=r.width*d;cv.height=r.height*d;scale=cv.height/H;W=cv.width/scale;if(ready)scene()}
+const ro=new ResizeObserver(fit);ro.observe(cv);fit();
+const gapX=()=>Math.min(118,(W-275)/4.4), slotX=i=>240+i*gapX();
+const rect=(x,y,w,h,f,r=0)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
+const oval=(x,y,a,b,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fill()};
+const text=(s,x,y,z,f,al='center')=>{c.font=`${z}px Jua,"Malgun Gothic",sans-serif`;c.textAlign=al;c.fillStyle=f;c.fillText(s,x,y)};
+function face(x,y,mood){
+  oval(x-9,y,2.6,3.4,'#3a2118');oval(x+9,y,2.6,3.4,'#3a2118');oval(x-15,y+7,4,2.5,'#f08a7a90');oval(x+15,y+7,4,2.5,'#f08a7a90');
+  c.strokeStyle='#3a2118';c.lineWidth=2.4;c.lineCap='round';c.beginPath();if(mood>0)c.arc(x,y+5,5,.3,2.84);else c.arc(x,y+13,5,3.5,5.9);c.stroke();
+}
+function guest(g){
+  const move=g.st!=='wait',b=calm?0:move?-Math.abs(Math.sin(now*11+g.ph))*6:Math.sin(now*2.5+g.ph)*1.2,x=g.x,y=b,ok=g.st==='out'?g.happy:g.pat/g.max>.35;
+  oval(x,392,27,6,'#0002');
+  rect(x-14,366+y*.4,11,25,'#46394a',4);rect(x+3,366+y*.4,11,25,'#46394a',4);
+  rect(x-24,322+y,48,52,g.vip?'#4b2d73':g.top,16);
+  c.save();c.beginPath();c.roundRect(x-24,322+y,48,52,16);c.clip();rect(x+9,318+y,20,60,'#0000001c');c.restore();
+  if(g.style===2||g.vip)rect(x-26,288+y,52,g.vip?20:44,g.hair,18);
+  oval(x,302+y,25,25,g.skin);
+  c.fillStyle=g.hair;c.beginPath();c.arc(x,299+y,26,Math.PI*1.02,-.06);c.quadraticCurveTo(x+6,(g.style?292:284)+y,x-26,298+y);c.fill();
+  if(g.style===1)oval(x,271+y,11,9,g.hair);
+  if(g.vip){rect(x-27,274+y,54,6,'#2a1a40',3);rect(x-17,246+y,34,30,'#2a1a40',4);rect(x-17,266+y,34,6,'#ffd04f');c.strokeStyle='#ffd04f';c.lineWidth=2;c.beginPath();c.arc(x+9,304+y,7,0,7);c.stroke()}
+  face(x,304+y,ok?1:-1);
+  if(g.st==='out'&&g.happy){rect(x-30,340+y,24,28,'#fff',3);bread(c,g.want,x-18,340+y,.5)}
+  if(g.st==='wait'){const can=canServe(g),by=g.vip?186:208,z=Math.min(1,gapX()/69);c.save();c.translate(x,by+54);c.scale(z,z);c.translate(-x,-by-54);
+    rect(x-33,by,66,46,can?'#fff':'#efe6e0',12);c.fillStyle=can?'#fff':'#efe6e0';c.beginPath();c.moveTo(x-7,by+45);c.lineTo(x,by+54);c.lineTo(x+7,by+45);c.fill();
+    if(can){c.strokeStyle='#2c9a63';c.lineWidth=3;c.beginPath();c.roundRect(x-33,by,66,46,12);c.stroke()}
+    c.globalAlpha=can?1:.55;bread(c,g.want,x-11,by+18,.8);c.globalAlpha=1;text(g.n,x+20,by+26,20,'#3a2118');
+    const p=clamp(g.pat/g.max,0,1);rect(x-25,by+36,50,5,'#d9cfc6',3);rect(x-25,by+36,50*p,5,p>.35?'#2c9a63':'#d92f45',2);c.restore()}
+}
+function baker(){
+  const y=(hop?-Math.sin(hop/.35*Math.PI)*14:0)+(calm?0:Math.sin(now*2)*1.5),x=100;
+  rect(x-34,226+y,68,80,'#fff',22);rect(x-22,246+y,44,60,'#d92f45',8);rect(x-30,222+y,60,13,'#ffd04f',7);
+  oval(x,196+y,32,31,'#ffd9b8');oval(x-31,198+y,6,8,'#f3bd92');oval(x+31,198+y,6,8,'#f3bd92');
+  c.fillStyle='#6d3f22';c.beginPath();c.arc(x,190+y,32,3.2,-.06);c.quadraticCurveTo(x,176+y,x-32,188+y);c.fill();
+  /* 식빵 모양 모자 */
+  rect(x-28,138+y,56,38,'#b8661f',8);oval(x-17,139+y,19,15,'#b8661f');oval(x+17,139+y,19,15,'#b8661f');
+  rect(x-23,141+y,46,33,'#ffe2a6',6);oval(x-14,141+y,14,10,'#ffe2a6');oval(x+14,141+y,14,10,'#ffe2a6');rect(x-31,168+y,62,11,'#fff',5);
+  face(x,200+y,1);oval(x,208+y,4,3,'#f3a988');
+  rect(x-50,hop?232+y:252+y,18,36,'#fff',9);rect(x+32,hop?226+y:252+y,18,36,'#fff',9);
+}
+function scene(){
+  c.setTransform(scale,0,0,scale,0,0);const day=1-S.left/DAY,k=rankI(),wall=['#8fd0dc','#7cc6d6','#f4a3ac','#8ea6e0','#e58a5b'][k];
+  rect(0,0,W,332,wall);c.strokeStyle='#ffffff38';c.lineWidth=2;c.beginPath();for(let y=30;y<332;y+=38){c.moveTo(0,y);c.lineTo(W,y);for(let x=(y/38|0)%2*30;x<W;x+=60){c.moveTo(x,y);c.lineTo(x,y+38)}}c.stroke();
+  rect(0,322,W,98,'#c98246');c.strokeStyle='#b06c35';c.beginPath();for(let x=-60;x<W+100;x+=74){c.moveTo(x+30,322);c.lineTo(x-20,H)}c.stroke();rect(0,318,W,8,'#fff');
+  /* 문과 창 */
+  const sky=day<.6?'#bfeaf7':day<.82?'#ffc27a':'#4a5596';
+  const pane=(x,y,w,h)=>{rect(x-7,y-7,w+14,h+14,'#fff',8);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();rect(x,y,w,h,sky);oval(x+w*(.15+day*.7),y+28+day*50,15,15,day<.82?'#fff3b0':'#fff');for(let i=0;i<5;i++){rect(x+i*52-8,y+h-52-(i%3)*18,44,99,day<.82?'#6fb0c4':'#2f3867');rect(x+i*52+6,y+h-40-(i%3)*18,10,12,day<.6?'#d9f3fa':'#ffe27a')}c.restore()};
+  const dx=W-88,sx=214,sw=Math.min(310,dx-sx-22);
+  pane(dx,112,70,206);rect(dx+6,220,5,34,'#d92f45',3);rect(dx+12,132,46,24,'#d92f45',5);text('영업중',dx+35,149,14,'#fff');
+  if(dx-(sx+sw)>150)pane(sx+sw+34,52,dx-sx-sw-72,150);
+  /* 진열장 */
+  rect(sx-8,34,sw+16,166,'#8a4b22',10);rect(sx,42,sw,150,'#5f3015',6);
+  BREADS.forEach((b,i)=>{const w=sw/3,x=sx+i%3*w,y=42+(i/3|0)*75,has=S.open.includes(b.id),n=S.stock[b.id];
+    rect(x+3,y+62,w-6,9,'#b87036',3);
+    if(!has){text('준비 중',x+w/2,y+40,14,'#b98a6c');return}
+    const m=Math.min(n,6);for(let j=0;j<m;j++)bread(c,b.id,x+w*(.22+(j%3)*.27),y+(j<3?48:30),Math.min(.72,w/120));
+    rect(x+w/2-15,y+57,30,17,n?'#fff':'#d92f45',5);text(n,x+w/2,y+71,14,n?'#3a2118':'#fff')});
+  /* 오늘의 인기 */
+  rect(26,30,150,74,'#2f4a3c',8);c.strokeStyle='#d9a066';c.lineWidth=5;c.beginPath();c.roundRect(26,30,150,74,8);c.stroke();text('오늘의 인기 +30%',101,52,15,'#fff');bread(c,S.hot,56,80,.75);text(B[S.hot].name,122,86,B[S.hot].name.length>4?14:17,'#ffd04f');
+  baker();
+  rect(0,280,196,112,'#d92f45');rect(0,296,196,96,'#ef5a69');for(let x=8;x<190;x+=38)rect(x,306,22,76,'#f98792',5);rect(-8,270,212,16,'#fff',6);
+  rect(140,238,46,33,'#47525c',5);rect(146,243,34,13,'#b8f0c8',3);rect(134,266,56,7,'#333c44',3);
+  guests.forEach(guest);
+  for(const f of fx){c.globalAlpha=clamp(2.2-f.t*2,0,1);const y=f.y-f.t*46;c.font='24px Jua,"Malgun Gothic",sans-serif';c.textAlign='center';c.lineWidth=6;c.strokeStyle='#fff';c.lineJoin='round';c.strokeText(f.s,f.x,y);text(f.s,f.x,y,24,'#d92f45')}c.globalAlpha=1;
+}
+cv.addEventListener('pointerdown',e=>{if(paused)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  const g=guests.filter(g=>g.st==='wait'&&Math.abs(g.x-x)<42&&y>180).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(g)serve(g)});
+
+/* ---------- 화면 조작부 ---------- */
+$('ovens').innerHTML=S.ovens.map((_,i)=>`<button class="oven" type="button" id="oven${i}"><span class="win"><img alt="" hidden></span><span class="lab"></span><span class="bar"><i></i></span></button>`).join('');
+const OV=S.ovens.map((_,i)=>{const e=$('oven'+i);e.onclick=()=>tapOven(i);return{e,img:e.querySelector('img'),lab:e.querySelector('.lab'),bar:e.querySelector('i'),k:''}});
+const set=(e,v)=>{if(e.textContent!==v)e.textContent=v};
+function panel(){
+  const foc=document.activeElement?.id;
+  $('tray').innerHTML=BREADS.map(b=>{const on=S.open.includes(b.id);return`<button type="button" id="b-${b.id}" data-b="${b.id}" aria-pressed="${S.sel===b.id}" ${on?'':'hidden'}><img src="${ICON[b.id]}" alt="">${b.name}<span>재료비 ${won(b.cost*batch())}</span></button>`}).join('');
+  document.querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===tab));
+  const buy=(id,cost,word)=>cost===undefined?'<span class="done">완료</span>':`<button type="button" id="buy-${id}" data-buy="${id}" data-cost="${cost}" aria-label="${word} ${won(cost)}">${won(cost)}</button>`;
+  $('shop').innerHTML=tab==='bread'?BREADS.map(b=>`<div class="item"><img src="${ICON[b.id]}" alt=""><div>${b.name}<p>개당 ${won(b.price)}에 판매, ${b.time}초 굽기</p></div>${buy(b.id,S.open.includes(b.id)?undefined:b.open,b.name)}</div>`).join('')
+   :(tab==='up'?UPS:STAFF).map(u=>{const l=(tab==='up'?S.up:S.staff)[u.id];return`<div class="item"><span class="lv">Lv ${l}</span><div>${u.name}<p>${u.info(l)}${u.wage?`<br>하루 급여 단계당 ${won(u.wage)}`:''}</p></div>${buy(u.id,upCost(u,l),u.name)}</div>`}).join('');
+  if(foc&&$(foc)&&document.activeElement!==$(foc))$(foc).focus({preventScroll:true});
+}
+function purchase(id,cost){
+  if(S.money<cost)return;S.money-=cost;
+  if(B[id]){S.open.push(id);S.sel=id;toast(`${B[id].name} 레시피를 배웠어요`)}else if(id in S.staff)S.staff[id]++;else S.up[id]++;
+  beep(440,550,660,880);save();draw.panel=true;
+}
+$('shop').onclick=e=>{const b=e.target.closest('[data-buy]');if(b)purchase(b.dataset.buy,+b.dataset.cost)};
+$('tray').onclick=e=>{const b=e.target.closest('[data-b]');if(b){S.sel=b.dataset.b;draw.panel=true}};
+document.querySelector('nav').onclick=e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;draw.panel=true}};
+$('sell').onclick=serveNext;
+$('speed').onclick=()=>{speed=speed===1?2:1;$('speed').textContent=speed+'배속'};
+$('sound').onclick=()=>{S.mute=!S.mute;save();beep(660)};
+$('menu').onclick=()=>show('<h2>잠시 쉬는 중</h2><p>진행 상황은 이 브라우저에 자동으로 저장돼요.</p>','이어서 하기',true);
+addEventListener('keydown',e=>{if(paused||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==='Space'){e.preventDefault();serveNext()}
+  else if(/^[1-4]$/.test(e.key))tapOven(+e.key-1)});
+addEventListener('keyup',e=>{if(e.code==='Space'&&!paused)e.preventDefault()});
+addEventListener('pagehide',save);
+
+const draw={panel:true};
+function hud(){
+  if(draw.panel){draw.panel=false;panel()}
+  set($('money'),won(S.money));set($('day'),S.day+'일차');set($('rep'),Math.round(S.rep)+'점');set($('rank'),RANKS[rankI()][1]);set($('sound'),S.mute?'소리 끔':'소리 켬');
+  $('clock').firstElementChild.style.transform=`scaleX(${clamp(S.left/DAY,0,1)})`;
+  const g=GOALS[S.goal];set($('goalText'),g?g[0]:'모든 목표를 이뤘어요');set($('goalPrize'),g?won(g[2]):'');
+  document.querySelectorAll('[data-cost]').forEach(b=>{const d=S.money<+b.dataset.cost;if(b.disabled!==d)b.disabled=d});
+  OV.forEach((v,i)=>{const o=S.ovens[i],open=i<nOvens(),st=open?o.st:'locked',k=st+o.id;
+    if(k!==v.k){v.k=k;v.e.className='oven '+st;v.e.disabled=!open;v.img.hidden=!open||st==='empty';if(!v.img.hidden)v.img.src=ICON[o.id]}
+    set(v.lab,st==='locked'?'빈 자리':st==='empty'?'눌러서 굽기':st==='baking'?`${Math.ceil(o.dur-o.t)}초 남음`:st==='ready'?`${o.n}개 꺼내기!`:'탄 빵 치우기');
+    v.bar.style.transform=`scaleX(${st==='baking'?clamp(o.t/o.dur,0,1):st==='ready'?clamp(1-o.t/BURN,0,1):0})`});
+}
+ready=true;let last=performance.now();
+function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;if(!paused)for(let i=0;i<speed&&!paused;i++)step(dt);scene();hud();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const again=S.t.bake>0;
+show(again?`<h2>다시 오셨네요!</h2><p>${S.day}일차 영업을 이어서 할게요. 지금 가진 돈은 ${won(S.money)}이에요.</p>`:`<h2>빵팔이의 첫 가게</h2><p>오븐을 눌러 빵을 굽고, <b>타기 전에</b> 꺼내세요. 줄 선 손님을 누르면 빵이 팔립니다.</p><p>빨리 응대하면 팁을 받고, 오래 기다리게 하면 평판이 떨어져요. 누적 매출 5,000,000원으로 빵의 전당에 오르는 것이 목표예요.</p>`,again?'이어서 영업하기':'가게 문 열기',again);
+window.bbang={get S(){return S},get guests(){return guests},get paused(){return paused},step,tapOven,serve,canServe,purchase,upCost,UPS,STAFF,BREADS,cap,batch,nOvens};
+}
+</script>
+</body>
+</html>
